@@ -59,7 +59,6 @@
       margin: 0 auto;
     }
 
-    /* Dataset Switcher Buttons */
     .controls {
       display: flex;
       justify-content: center;
@@ -90,7 +89,6 @@
       border-color: var(--primary);
     }
 
-    /* Key Stat Cards */
     .stats-row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -120,7 +118,6 @@
       margin-top: 6px;
     }
 
-    /* Chart & Analysis Card */
     .dashboard-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -179,7 +176,7 @@
         <div class="stat-value" id="stat2-val">87%</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label" id="stat3-label">Net Shift</div>
+        <div class="stat-label" id="stat3-label">70-Year Growth</div>
         <div class="stat-value" id="stat3-val">+51%</div>
       </div>
     </div>
@@ -189,8 +186,8 @@
         <canvas id="mainChart"></canvas>
       </div>
       <div class="insight-box">
-        <h3 id="insight-title">Historical Context &amp; Key Takeaway</h3>
-        <p id="insight-text">Over the past seven decades, global adult literacy has more than doubled due to expanded public education access—one of the most significant social transformations in modern history.</p>
+        <h3 id="insight-title">Historical Context: Expansion of Education</h3>
+        <p id="insight-text">Over the past seven decades, global adult literacy has more than doubled due to expanded public education access—a core topic in modern sociology and history.</p>
       </div>
     </div>
   </div>
@@ -274,7 +271,6 @@
 
       const selected = datasets[key];
 
-      // Update Stat Cards
       document.getElementById('stat1-label').textContent = selected.stats[0].label;
       document.getElementById('stat1-val').textContent = selected.stats[0].val;
       document.getElementById('stat2-label').textContent = selected.stats[1].label;
@@ -282,11 +278,9 @@
       document.getElementById('stat3-label').textContent = selected.stats[2].label;
       document.getElementById('stat3-val').textContent = selected.stats[2].val;
 
-      // Update Insight Text
       document.getElementById('insight-title').textContent = selected.title;
       document.getElementById('insight-text').textContent = selected.insight;
 
-      // Recreate Chart
       currentChart.destroy();
       currentChart = new Chart(ctx, {
         type: selected.type,
