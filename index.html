@@ -1,148 +1,84 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Humanities &amp; Social Trends Dashboard</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: system-ui, sans-serif; background: #f8fafc; color: #0f172a; padding: 24px 16px; }
-    .container { max-width: 860px; margin: 0 auto; }
-    header { text-align: center; margin-bottom: 22px; }
-    .badge { background: #eef2ff; color: #4f46e5; font-size: 0.75rem; font-weight: 700; padding: 4px 12px; border-radius: 99px; }
-    h1 { font-size: 1.7rem; margin: 8px 0; }
-    header p { color: #475569; font-size: 0.95rem; }
-    .controls { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-    .tab-btn { padding: 10px 16px; border: 2px solid #e2e8f0; background: #fff; border-radius: 10px; font-weight: 600; cursor: pointer; }
-    .tab-btn.active { background: #4f46e5; color: #fff; border-color: #4f46e5; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
-    .stat-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; }
-    .stat-label { font-size: 0.75rem; color: #64748b; font-weight: 700; text-transform: uppercase; }
-    .stat-value { font-size: 1.5rem; font-weight: 800; color: #4f46e5; margin-top: 4px; }
-    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px; }
-    .chart-title { font-weight: 700; text-align: center; margin-bottom: 12px; }
-    canvas { display: block; width: 100%; height: 280px; margin-bottom: 18px; }
-    .insight { background: #f1f5f9; border-left: 4px solid #4f46e5; padding: 14px; border-radius: 0 8px 8px 0; }
-    .insight h3 { font-size: 0.95rem; margin-bottom: 4px; }
-    .insight p { font-size: 0.9rem; color: #475569; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Humanities Data Dashboard</title>
+<style>
+  body { font-family: sans-serif; background: #f8fafc; color: #0f172a; padding: 20px; max-width: 800px; margin: auto; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
+  button { padding: 10px 14px; border: 2px solid #cbd5e1; background: #fff; border-radius: 8px; font-weight: bold; cursor: pointer; }
+  button.active { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+  .stats { display: flex; gap: 10px; margin-bottom: 16px; }
+  .box { flex: 1; background: #fff; padding: 14px; border-radius: 10px; border: 1px solid #e2e8f0; }
+  .val { font-size: 1.4rem; font-weight: bold; color: #4f46e5; }
+  .panel { background: #fff; padding: 18px; border-radius: 12px; border: 1px solid #e2e8f0; }
+  canvas { width: 100%; height: 240px; display: block; margin: 12px 0; }
+  .note { background: #f1f5f9; padding: 12px; border-left: 4px solid #4f46e5; font-size: 0.9rem; }
+</style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <span class="badge">ARTS &times; DATA SCIENCE</span>
-      <h1>Humanities &amp; Social Trends Dashboard</h1>
-      <p>Interactive demographic and cultural trends built with HTML5 Canvas and JavaScript.</p>
-    </header>
-
-    <div class="controls">
-      <button class="tab-btn active" onclick="showTab('literacy', this)">Global Literacy Growth</button>
-      <button class="tab-btn" onclick="showTab('urban', this)">Urban vs. Rural Shift</button>
-      <button class="tab-btn" onclick="showTab('languages', this)">Digital Content Languages</button>
-    </div>
-
-    <div class="stats">
-      <div class="stat-card"><div class="stat-label" id="s1L">1950 Rate</div><div class="stat-value" id="s1V">36%</div></div>
-      <div class="stat-card"><div class="stat-label" id="s2L">Modern Rate</div><div class="stat-value" id="s2V">87%</div></div>
-      <div class="stat-card"><div class="stat-label" id="s3L">Net Growth</div><div class="stat-value" id="s3V">+51%</div></div>
-    </div>
-
-    <div class="card">
-      <div class="chart-title" id="cTitle">Global Adult Literacy Rate (1950 – 2023)</div>
-      <canvas id="chart"></canvas>
-      <div class="insight">
-        <h3 id="iTitle">Historical Context: Expansion of Education</h3>
-        <p id="iText">Global adult literacy has more than doubled over seven decades due to expanded public education access.</p>
-      </div>
-    </div>
+  <h2>Humanities &amp; Social Trends Dashboard</h2>
+  <div class="tabs">
+    <button class="active" onclick="loadTab(0, this)">Global Literacy</button>
+    <button onclick="loadTab(1, this)">Urban Shift</button>
+    <button onclick="loadTab(2, this)">Web Languages</button>
+  </div>
+  <div class="stats">
+    <div class="box"><small id="l1">1950</small><div class="val" id="v1">36%</div></div>
+    <div class="box"><small id="l2">2023</small><div class="val" id="v2">87%</div></div>
+    <div class="box"><small id="l3">Growth</small><div class="val" id="v3">+51%</div></div>
+  </div>
+  <div class="panel">
+    <strong id="heading">Global Adult Literacy Rate (%)</strong>
+    <canvas id="cv"></canvas>
+    <div class="note" id="desc">Global adult literacy more than doubled between 1950 and 2023 due to public education expansion.</div>
   </div>
 
-  <script>
-    const data = {
-      literacy: {
-        type: 'line', title: 'Global Adult Literacy Rate (1950 – 2023)', color: '#4f46e5',
-        labels: ['1950', '1970', '1990', '2000', '2010', '2023'], vals:,
-        s1L: '1950 Rate', s1V: '36%', s2L: 'Modern Rate', s2V: '87%', s3L: 'Net Growth', s3V: '+51%',
-        iTitle: 'Historical Context: Expansion of Education',
-        iText: 'Global adult literacy has more than doubled over seven decades due to expanded public education access.'
-      },
-      urban: {
-        type: 'bar', title: 'World Population Living in Urban Areas (1960 – 2025)', color: '#0d9488',
-        labels: ['1960', '1980', '2000', '2010', '2020', '2025'], vals:,
-        s1L: '1960 Urban', s1V: '34%', s2L: '2007 Milestone', s2V: '>50%', s3L: 'Current Urban', s3V: '58%',
-        iTitle: 'Demographic Shift: The Urban Majority',
-        iText: 'Around 2007, more people began living in cities than rural areas for the first time in history.'
-      },
-      languages: {
-        type: 'bar', title: 'Top Websites by Content Language (%)', color: '#7c3aed',
-        labels: ['English', 'Spanish', 'German', 'Japanese', 'French', 'Other'], vals:,
-        s1L: 'Top Language', s1V: 'English', s2L: 'English Share', s2V: '~49%', s3L: 'Other Languages', s3V: '51%',
-        iTitle: 'Linguistics & Tech: Bridging the Digital Divide',
-        iText: 'Over half of global users rely on non-English languages, highlighting the need for multilingual AI and NLP.'
-      }
-    };
+<script>
+const list = [
+  { t: "Global Adult Literacy Rate (%)", c: "#4f46e5", x: new Array("1950","1970","1990","2000","2023"), y: new Array(36,47,74,81,87), s: new Array("1950","36%","2023","87%","Growth","+51%"), d: "Global adult literacy more than doubled between 1950 and 2023 due to public education expansion." },
+  { t: "World Urban Population (%)", c: "#0d9488", x: new Array("1960","1980","2000","2010","2025"), y: new Array(34,39,47,52,58), s: new Array("1960","34%","2025","58%","Shift","+24%"), d: "Humanity crossed the 50% urban threshold in 2007, driving modern smart-city computing." },
+  { t: "Top Websites by Language (%)", c: "#7c3aed", x: new Array("English","Spanish","German","Japanese","Other"), y: new Array(49,6,5,5,35), s: new Array("Top","English","Share","49%","Other","51%"), d: "Over half of global users browse in non-English languages, highlighting the need for multilingual AI." }
+];
 
-    let current = 'literacy';
+function loadTab(idx, btn) {
+  document.querySelectorAll("button").forEach(b => b.className = "");
+  if (btn) btn.className = "active";
+  const item = list.slice(idx, idx + 1).pop();
+  document.getElementById("heading").textContent = item.t;
+  document.getElementById("l1").textContent = item.s.slice(0,1);
+  document.getElementById("v1").textContent = item.s.slice(1,2);
+  document.getElementById("l2").textContent = item.s.slice(2,3);
+  document.getElementById("v2").textContent = item.s.slice(3,4);
+  document.getElementById("l3").textContent = item.s.slice(4,5);
+  document.getElementById("v3").textContent = item.s.slice(5,6);
+  document.getElementById("desc").textContent = item.d;
 
-    function draw(d) {
-      const c = document.getElementById('chart');
-      const ctx = c.getContext('2d');
-      const w = c.width = c.offsetWidth * 2;
-      const h = c.height = 560;
-      ctx.scale(2, 2);
-      const W = w / 2, H = h / 2, pL = 40, pR = 20, pT = 25, pB = 35;
-      const pW = W - pL - pR, pH = H - pT - pB;
+  const cv = document.getElementById("cv");
+  const ctx = cv.getContext("2d");
+  const W = cv.width = cv.offsetWidth || 320;
+  const H = cv.height = 240;
+  ctx.clearRect(0, 0, W, H);
+  const pad = 32, pW = W - pad * 2, pH = H - pad * 2;
+  const step = pW / item.y.length;
 
-      ctx.font = '12px sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-      for (let p = 0; p <= 100; p += 25) {
-        const y = pT + pH - (p / 100) * pH;
-        ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(W - pR, y); ctx.stroke();
-        ctx.fillStyle = '#64748b'; ctx.fillText(p + '%', pL - 6, y);
-      }
-
-      const n = d.vals.length;
-      ctx.textAlign = 'center';
-      if (d.type === 'line') {
-        const step = pW / (n - 1);
-        ctx.beginPath(); ctx.strokeStyle = d.color; ctx.lineWidth = 3;
-        d.vals.forEach((v, i) => {
-          const x = pL + i * step, y = pT + pH - (v / 100) * pH;
-          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-        d.vals.forEach((v, i) => {
-          const x = pL + i * step, y = pT + pH - (v / 100) * pH;
-          ctx.fillStyle = d.color; ctx.beginPath(); ctx.arc(x, y, 5, 0, 6.28); ctx.fill();
-          ctx.fillStyle = '#0f172a'; ctx.fillText(v + '%', x, y - 12);
-          ctx.fillStyle = '#475569'; ctx.fillText(d.labels[i], x, H - 12);
-        });
-      } else {
-        const slot = pW / n, bW = Math.min(42, slot * 0.55);
-        d.vals.forEach((v, i) => {
-          const bH = (v / 100) * pH, x = pL + i * slot + (slot - bW) / 2, y = pT + pH - bH;
-          ctx.fillStyle = d.color; ctx.fillRect(x, y, bW, bH);
-          ctx.fillStyle = '#0f172a'; ctx.fillText(v + '%', x + bW / 2, y - 10);
-          ctx.fillStyle = '#475569'; ctx.fillText(d.labels[i], x + bW / 2, H - 12);
-        });
-      }
-    }
-
-    function showTab(key, btn) {
-      current = key;
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const d = data[key];
-      document.getElementById('cTitle').textContent = d.title;
-      document.getElementById('s1L').textContent = d.s1L; document.getElementById('s1V').textContent = d.s1V;
-      document.getElementById('s2L').textContent = d.s2L; document.getElementById('s2V').textContent = d.s2V;
-      document.getElementById('s3L').textContent = d.s3L; document.getElementById('s3V').textContent = d.s3V;
-      document.getElementById('iTitle').textContent = d.iTitle;
-      document.getElementById('iText').textContent = d.iText;
-      draw(d);
-    }
-
-    window.onresize = () => draw(data[current]);
-    draw(data.literacy);
-  </script>
+  item.y.forEach((val, i) => {
+    const bh = (val / 100) * pH;
+    const bx = pad + i * step + 8;
+    const bw = step - 16;
+    const by = pad + pH - bh;
+    ctx.fillStyle = item.c;
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 12px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(val + "%", bx + bw / 2, by - 6);
+    ctx.fillStyle = "#475569";
+    ctx.fillText(item.x.slice(i, i + 1), bx + bw / 2, H - 10);
+  });
+}
+window.onload = () => loadTab(0);
+</script>
 </body>
-</html>
+  </html>
